@@ -1,4 +1,4 @@
-# Union Berlin für Home Assistant
+# Union Berlin für Home Assistant - BETA
 
 Ein Heimspiel-Sensor für den 1. FC Union Berlin (Bundesliga). Kein API-Schlüssel erforderlich.
 
