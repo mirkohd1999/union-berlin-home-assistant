@@ -1,6 +1,6 @@
 # Union Berlin für Home Assistant - BETA
 
-Ein Heimspiel-Sensor für den 1. FC Union Berlin (Bundesliga). Kein API-Schlüssel erforderlich.
+Ein Heimspiel-Sensor für den 1. FC Union Berlin (Männer-Profis, alle von ESPN erfassten Wettbewerbe). Kein API-Schlüssel erforderlich.
 
 ## Installation über HACS
 1. HACS öffnen → Menü ⋮ → Benutzerdefinierte Repositories.
@@ -15,6 +15,8 @@ Alternativ den Ordner `custom_components/union_berlin` nach `/config/custom_comp
 - `sensor.union_berlin_naechstes_heimspiel`: Anpfiff des nächsten Heimspiels (am Spieltag weiterhin sichtbar).
 - `sensor.union_berlin_gegner`: Gegner.
 
-Datenquelle: OpenLigaDB, Aktualisierung alle 30 Minuten. Home Assistant sollte auf Europe/Berlin eingestellt sein. Bei API-Fehlern sind die Entitäten unverfügbar. Pokal- und Freundschaftsspiele sind nicht enthalten. Die Kontrolllampe ist nicht Bestandteil der Integration.
+- `sensor.union_berlin_heimspiele`: Anzahl der anstehenden Heimspiele; Attribut `spiele` enthält Termine, Gegner, Wettbewerb und Stadion.
 
-Version 1.0.0 – noch nicht in einer laufenden Home-Assistant-Instanz getestet.
+Datenquelle: ESPN (alle Wettbewerbe), Aktualisierung alle 30 Minuten. Bundesliga, DFB-Pokal, internationale Wettbewerbe und Freundschaftsspiele werden berücksichtigt, sofern ESPN sie führt. Nur als Heimspiele ausgewiesene Begegnungen der Männer-Profis, keine neutralen Spielorte. Abgesagte und verschobene Spiele werden ignoriert. Nicht erfasste Testspiele können fehlen. Bei API-Fehlern sind die Entitäten unverfügbar. Die Kontrolllampe ist nicht Bestandteil der Integration.
+
+Version 1.1.0 – noch nicht in einer laufenden Home-Assistant-Instanz getestet.
