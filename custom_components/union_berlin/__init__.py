@@ -20,28 +20,42 @@ def today_match(data):
 def next_match(data):
     return next((m for m in data if m[0].date() >= now().date()), None)
 
+ESPN_URL = "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/598/schedule"
+
+def parse_events(events):
+    matches = {}
+    for event in events:
+        for competition in event.get("competitions", []):
+            status = competition.get("status", {}).get("type", {})
+            label = (status.get("name", "") + " " + status.get("description", "")).lower()
+            if any(word in label for word in ("cancel", "postpon", "abandon", "suspend")):
+                continue
+            if competition.get("neutralSite"):
+                continue
+            teams = competition.get("competitors", [])
+            home = next((t for t in teams if t.get("homeAway") == "home"), {})
+            away = next((t for t in teams if t.get("homeAway") == "away"), {})
+            if str(home.get("team", {}).get("id")) != "598":
+                continue
+            stamp = datetime.fromisoformat(event["date"].replace("Z", "+00:00"))
+            opponent = away.get("team", {}).get("displayName", "Unbekannt")
+            league = event.get("season", {}).get("name") or event.get("league", {}).get("name") or "Unbekannt"
+            venue = competition.get("venue", {}).get("fullName", "")
+            matches[str(event["id"])] = (stamp.astimezone(BERLIN), opponent, league, venue)
+    return matches
+
 class UnionCoordinator(DataUpdateCoordinator):
     async def _async_update_data(self):
         session = async_get_clientsession(self.hass)
-        n = now()
-        season = n.year if n.month >= 7 else n.year - 1
         matches = {}
         try:
             async with asyncio.timeout(30):
-                for year in (season, season + 1):
-                    async with session.get(f"https://api.openligadb.de/getmatchdata/bl1/{year}") as response:
-                        if year != season and response.status == 404:
-                            continue
+                # Include results so the sensor stays on after the final whistle.
+                for params in ({}, {"fixture": "true"}):
+                    async with session.get(ESPN_URL, params=params) as response:
                         response.raise_for_status()
-                        rows = await response.json(content_type=None)
-                    for row in rows:
-                        team = row["team1"]
-                        if "union berlin" not in team["teamName"].casefold():
-                            continue
-                        stamp = datetime.fromisoformat(row["matchDateTimeUTC"].replace("Z", "+00:00"))
-                        if stamp.tzinfo is None:
-                            stamp = stamp.replace(tzinfo=ZoneInfo("UTC"))
-                        matches[row["matchID"]] = (stamp.astimezone(BERLIN), row["team2"]["teamName"])
+                        payload = await response.json(content_type=None)
+                    matches.update(parse_events(payload["events"]))
             return sorted(matches.values())
         except Exception as err:
             raise UpdateFailed(f"Spielplan konnte nicht geladen werden: {err}") from err
