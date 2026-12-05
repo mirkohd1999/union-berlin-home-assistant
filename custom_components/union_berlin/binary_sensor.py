@@ -17,4 +17,4 @@ class HomeMatch(CoordinatorEntity, BinarySensorEntity):
     @property
     def extra_state_attributes(self):
         match = today_match(self.coordinator.data)
-        return {"gegner": match[1], "anpfiff": match[0].isoformat()} if match else {}
+        return {"gegner": match[1], "anpfiff": match[0].isoformat(), "wettbewerb": match[2], "stadion": match[3]} if match else {}
