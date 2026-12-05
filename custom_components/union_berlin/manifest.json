@@ -1,0 +1,13 @@
+{
+  "domain": "union_berlin",
+  "name": "Union Berlin",
+  "version": "1.0.0",
+  "config_flow": true,
+  "documentation": "https://github.com/mirkohd1999/union-berlin-home-assistant",
+  "issue_tracker": "https://github.com/mirkohd1999/union-berlin-home-assistant/issues",
+  "codeowners": [
+    "@mirkohd1999"
+  ],
+  "iot_class": "cloud_polling",
+  "requirements": []
+}
