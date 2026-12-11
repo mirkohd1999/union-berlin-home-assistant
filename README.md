@@ -1,5 +1,7 @@
 # Union Berlin für Home Assistant - BETA
 
+> **Experimentelle Beta – in Vorbereitung. Noch nicht zur Installation freigegeben.**
+
 Ein Heimspiel-Sensor für den 1. FC Union Berlin (Männer-Profis, alle von ESPN erfassten Wettbewerbe). Kein API-Schlüssel erforderlich.
 
 ## Installation über HACS
